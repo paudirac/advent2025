@@ -1,5 +1,8 @@
 import pytest
 from utils import read_test_input
+from advent2025.safe import (
+    Dial,
+)
 
 example = """
 L68
