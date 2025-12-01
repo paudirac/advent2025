@@ -2,8 +2,9 @@
 
 import sys
 from utils import get_logger, read_input
-# from . import (
-# )
+from advent2025 import (
+    safe,
+)
 
 log = get_logger('advent2025')
 
@@ -16,8 +17,8 @@ def solver(day, puzzle):
     """Solver."""
     return {
         '0-0': lambda lines: 'Nothing',
-        # '1-1': 
-        # '1-2': 
+        '1-1': safe.password,
+        '1-2': safe.password_0x434C49434B,
         # '2-1': 
         # '2-2': 
         # '3-1': 
