@@ -21,3 +21,10 @@ def example_input():
 
 def test_example_len(example_input):
     assert len(example_input) == 10
+
+
+@pytest.mark.parametrize('dial, rotation, dial_after', [
+    (11, 'R8', 19),
+])
+def test_move_dial(dial, rotation, dial_after):
+    assert Dial(dial).apply(rotation) == Dial(dial_after)
