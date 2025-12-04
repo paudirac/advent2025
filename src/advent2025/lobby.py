@@ -9,7 +9,7 @@ class Bank:
     def from_spec(cls, spec):
         return cls(spec=spec)
 
-    def max_joltage(self):
+    def max_joltage_old(self):
         nums = []
         for i in range(len(self.spec)):
             first , rest = self.spec[i], self.spec[i+1:]
@@ -18,6 +18,9 @@ class Bank:
                 nums.append(int(first + second))
         winner, _ = largest(nums)
         return winner
+
+    def max_joltage(self):
+        return self.max_joltage_old()
         
 
 
