@@ -11,22 +11,24 @@ def ranges(lines):
     return line.split(',')
 
 
-def split_half(s):
-    h, r = divmod(len(s), 2)
-    if r != 0:
-        raise Exception(f'{s} is not an even string')
-    return s[:h], s[h:]
+def repeat(sequence: str, times: int=2) -> str:
+    return sequence * times
+
 
 def is_valid_id(the_id):
+    log.debug(f'{the_id=}')
     if the_id.startswith('0'):
         return False
-    try:
-        left, right = split_half(the_id)
-        return left != right
-    except:
+    half_point, rest = divmod(len(the_id), 2)
+    log.debug(f'{half_point=}, {rest=}')
+    if rest:
         return True
-
-
+    sequence = the_id[:half_point]
+    log.debug(f'{sequence=}')
+    repetitions = repeat(sequence, 2)
+    log.debug(f'{repetitions=}')
+    return repetitions != the_id
+    
 @dataclass
 class Range:
     spec: str

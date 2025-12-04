@@ -5,7 +5,6 @@ from advent2025.ids import (
     ranges,
     Range,
     is_valid_id,
-    split_half,
     add_up_all_invalid_ids,
 )
 
@@ -19,25 +18,11 @@ example = """
 def example_input():
     return read_test_input(example)
 
-
 def test_(example_input):
     assert len(ranges(example_input)) == 11
 
 
-@pytest.mark.parametrize('s, hfs', [
-    ('11', ('1', '1',)),
-    ('22', ('2', '2',)),
-    ('99', ('9', '9',)),
-    ('1010', ('10', '10',)),
-    ('1188511885', ('11885', '11885',)),
-    ('222222', ('222', '222',)),
-    ('44664466', ('4466', '4466',)),
-    ('38593859', ('3859', '3859',)),
-])
-def test_half(s, hfs):
-    assert split_half(s) == hfs
-
-
+@pytest.mark.only
 @pytest.mark.parametrize('theid, is_valid', [
     ('0101', False),
     ('101', True),

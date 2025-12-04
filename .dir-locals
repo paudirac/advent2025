@@ -1,6 +1,0 @@
-((python-mode
-  ;; Que el REPL de python dins Emacs usi el venv del projecte
-  (python-shell-virtualenv-root . "./venv")
-
-  ;; Que lsp-pyright apunti al python del venv
-  (lsp-pyright-python-executable . "./venv/bin/python")))
