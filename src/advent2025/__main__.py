@@ -5,6 +5,7 @@ from utils import get_logger, read_input
 from advent2025 import (
     safe,
     ids,
+    lobby,
 )
 
 log = get_logger('advent2025')
@@ -22,6 +23,7 @@ def solver(day, puzzle):
         '1-2': safe.password_0x434C49434B,
         #'2-1': ids.add_up_all_invalid_ids,
         '2-2': ids.add_up_all_invalid_ids,
+        '3-1': lobby.total_output_joltage,
     }.get(f'{day}-{puzzle}', lambda _: 'SOLVER NOT FOUND')
 
 
