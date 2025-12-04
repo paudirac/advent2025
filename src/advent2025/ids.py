@@ -1,3 +1,4 @@
+from functools import reduce
 import logging
 from dataclasses import dataclass
 from utils import flatten
@@ -14,20 +15,33 @@ def ranges(lines):
 def repeat(sequence: str, times: int=2) -> str:
     return sequence * times
 
+def substrings(string, step):
+    # pivot_point, _ = divmod(len(string), parts)
+    # parts = []
+    # for i in range(pivot_point, len(string) + 1, pivot_point):
+    #     parts.append(string[i:i+1])
+    # return parts
+    parts = []
+    for i in range(0, len(string), step):
+        if part := string[i*step:i*step+1]:
+            parts.append(part)
+    return parts
+
+
 
 def is_valid_id(the_id):
-    log.debug(f'{the_id=}')
     if the_id.startswith('0'):
         return False
-    half_point, rest = divmod(len(the_id), 2)
-    log.debug(f'{half_point=}, {rest=}')
-    if rest:
+    if len(the_id) == 1:
         return True
-    sequence = the_id[:half_point]
-    log.debug(f'{sequence=}')
-    repetitions = repeat(sequence, 2)
-    log.debug(f'{repetitions=}')
-    return repetitions != the_id
+    for i in range(1, len(the_id)):
+        d, r = divmod(len(the_id), i)
+        if r == 0:
+            seq = the_id[:i]
+            invalid = seq * d == the_id
+            if invalid:
+                return False
+    return True
     
 @dataclass
 class Range:

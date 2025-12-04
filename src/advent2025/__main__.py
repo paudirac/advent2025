@@ -20,7 +20,8 @@ def solver(day, puzzle):
         '0-0': lambda lines: 'Nothing',
         '1-1': safe.password,
         '1-2': safe.password_0x434C49434B,
-        '2-1': ids.add_up_all_invalid_ids,
+        #'2-1': ids.add_up_all_invalid_ids,
+        '2-2': ids.add_up_all_invalid_ids,
     }.get(f'{day}-{puzzle}', lambda _: 'SOLVER NOT FOUND')
 
 

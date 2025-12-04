@@ -6,6 +6,7 @@ from advent2025.ids import (
     Range,
     is_valid_id,
     add_up_all_invalid_ids,
+    substrings,
 )
 
 
@@ -22,7 +23,6 @@ def test_(example_input):
     assert len(ranges(example_input)) == 11
 
 
-@pytest.mark.only
 @pytest.mark.parametrize('theid, is_valid', [
     ('0101', False),
     ('101', True),
@@ -38,18 +38,23 @@ def test_(example_input):
     ('20', True),
     ('21', True),
     ('22', False),
+    ('99', False),
+    ('111', False),
+    ('999', False),
+    ('1010', False),
+    ('1188511885', False),
 ])
 def test_is_valid_id(theid, is_valid):
     assert is_valid_id(theid) == is_valid
 
 
-@pytest.mark.parametrize('r, invalids', [
-    (Range.from_spec('11-22'), [11, 22]),
-    (Range.from_spec('95-115'), [99,]),
-])
-def test_range(r, invalids):
-    assert r.invalids() == invalids
+# @pytest.mark.parametrize('r, invalids', [
+#     (Range.from_spec('11-22'), [11, 22]),
+#     (Range.from_spec('95-115'), [99,]),
+# ])
+# def test_range(r, invalids):
+#     assert r.invalids() == invalids
 
 
 def test_add_up_all_invalid_ids(example_input):
-    assert add_up_all_invalid_ids(example_input) == 1227775554
+    assert add_up_all_invalid_ids(example_input) == 4174379265
