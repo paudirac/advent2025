@@ -3,6 +3,7 @@ from utils import read_test_input
 from advent2025.lobby import (
     read_banks,
     largest,
+    total_output_joltage,
 )
 
 
@@ -29,7 +30,6 @@ def test_largest(spec, winner):
     nums = [int(c) for c in spec]
     assert largest(nums) == winner
 
-@pytest.mark.skip
 @pytest.mark.parametrize('spec, max_joltage', [
     ('987654321111111', 98),
     ('811111111111119', 89),
@@ -39,3 +39,7 @@ def test_largest(spec, winner):
 def test_max_joltage(spec, max_joltage):
     bank = read_banks([spec])[0]
     assert bank.max_joltage() == max_joltage
+
+
+def test_total_output_joltage(example_input):
+    assert total_output_joltage(example_input) == 357

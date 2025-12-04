@@ -11,8 +11,13 @@ class Bank:
 
     def max_joltage(self):
         nums = []
-            
-        return 0
+        for i in range(len(self.spec)):
+            first , rest = self.spec[i], self.spec[i+1:]
+            for j in range(len(rest)):
+                second = rest[j]
+                nums.append(int(first + second))
+        winner, _ = largest(nums)
+        return winner
         
 
 
@@ -29,3 +34,8 @@ def largest(nums):
             position = i
         i += 1
     return winner, position
+
+
+def total_output_joltage(lines):
+    banks = read_banks(lines)
+    return sum(bank.max_joltage() for bank in banks)
