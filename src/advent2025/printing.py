@@ -27,6 +27,31 @@ class Diagram:
         s = ''
         for j in range(J):
             for i in range(I):
-                s += self.locations[J * j + i]
+                s += self[i,j]
             s += '\n'
         return s
+
+    def __getitem__(self, key):
+        i, j = key
+        I, J = self.dimensions
+        if i < 0:
+            raise IndexError(f'i < 0: {i}')
+        if i > I - 1:
+            raise IndexError(f'i > {I}: {i}')
+        if j < 0:
+            raise IndexError(f'j < 0: {j}')
+        if j > J - 1:
+            raise IndexError(f'j > {J}: {j}')
+        return self.locations[J*j + i]
+
+    def arround(self, key):
+        i, j = key
+        def _or_none(i, j):
+            try:
+                _ = self[i, j]
+                return i,j
+            except IndexError:
+                return None
+        indexes = [_or_none(ii, jj) for jj in [j - 1, j, j + 1]
+                   for ii in [i - 1, i, i + 1] if not (ii == i and jj == j)]
+        return [self[index] for index in indexes if index is not None]

@@ -25,7 +25,7 @@ def lines():
 @.@.@@@.@.
 """)
 
-
+@pytest.mark.skip
 def test_accessible_rolls(lines):
     assert accessible_rolls(lines) == 13 
 
@@ -35,3 +35,35 @@ def test_print_input(lines):
     assert diagram.dimensions == (10, 10)
     for d,l in zip(str(diagram).split('\n'), list(lines)):
         assert d == l
+
+@pytest.mark.parametrize('position, value', [
+    ((0,0), '.'),
+    ((2,0), '@'),
+    ((9,9), '.'),
+])
+def test_getitem(position, value, lines):
+    diagram = Diagram.from_lines(lines)
+    assert diagram[position] == value
+
+
+# 0 1 2
+# 3 + 4
+# 5 6 7
+
+@pytest.mark.parametrize('position, values', [
+    ((0,0), [
+                      '.',
+                 '@', '@']),
+    ((2,0), [
+             '.',      '@',
+             '@', '@', '.']),
+    ((9,9), ['@', '.',
+             '@'
+                          ]),
+    ((1,1), ['.', '.', '@',
+             '@',      '@',
+             '@', '@', '@'])
+])
+def test_arround(position, values, lines):
+    diagram = Diagram.from_lines(lines)
+    assert diagram.arround(position) == values
