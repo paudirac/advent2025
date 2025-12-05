@@ -24,6 +24,7 @@ def solver(day, puzzle):
         #'2-1': ids.add_up_all_invalid_ids,
         '2-2': ids.add_up_all_invalid_ids,
         '3-1': lobby.total_output_joltage,
+        '3-2': lobby.total_largest_joltage,
     }.get(f'{day}-{puzzle}', lambda _: 'SOLVER NOT FOUND')
 
 
