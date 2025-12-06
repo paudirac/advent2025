@@ -33,6 +33,7 @@ def solver(day, puzzle):
         '5-1': cafeteria.count_fresh_ingredients,
         '5-2': cafeteria.count_all_fresh_ingredients,
         '6-1': cefalopod.grand_total,
+        '6-2': cefalopod.rtl_grand_total,
     }.get(f'{day}-{puzzle}', lambda _: 'SOLVER NOT FOUND')
 
 

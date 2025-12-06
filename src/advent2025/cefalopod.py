@@ -22,7 +22,9 @@ class Column:
         op = add if self.data[-1] == '+' else dot
         def reducer(x, y):
             return op(x, y)
-        return reduce(reducer, self.data[:-1])
+        data = self.data[:-1]
+        log.debug(f'{self.column=} {self.data[-1]} {data=}')
+        return reduce(reducer, data)
 
 @dataclass
 class Worksheet:
@@ -59,6 +61,7 @@ def grand_total(lines):
     worksheet = parse_problems(lines)
     return worksheet.grand_total()
 
+
 class RtlWorksheet(Worksheet):
 
     @classmethod
@@ -66,7 +69,8 @@ class RtlWorksheet(Worksheet):
         lines = list(lines)
         columns = dict()
         temp_columns = dict()
-        column_ranges = ranges(lines[-1])
+        l = max(len(line) for line in lines)
+        column_ranges = ranges(lines[-1], l)
         for i in range(len(column_ranges)):
             columns[i] = []
             temp_columns[i] = []
@@ -107,20 +111,21 @@ class RtlWorksheet(Worksheet):
             columns[i].append(lines[-1][s])
 
         log.debug(f'{columns=}')
-               
+         
         return cls(columns=[Column.from_list(column=i, data=vals) for i, vals in columns.items()])
+
 
 def rtl_grand_total(lines):
     rtl_worksheet = RtlWorksheet.from_lines(lines)
     return rtl_worksheet.grand_total()
 
 
-def ranges(s):
+def ranges(s, l):
     rgs = []
     start = 0
     for i in range(1, len(s)):
         if s[i] in ['+', '*']:
             rgs.append((start, i - 1))
             start = i
-    rgs.append((start, len(s) - 1))
+    rgs.append((start, l))
     return rgs
