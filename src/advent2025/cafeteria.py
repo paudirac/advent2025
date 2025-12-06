@@ -14,23 +14,17 @@ def count_fresh_ingredients(lines):
 def count_all_fresh_ingredients(lines):
     ingredients = IngredientsList.from_lines(lines)
     ranges = ingredients.ranges
-    log.debug(f'{ranges=}')
     sorted_ranges = sorted(ranges)
-    log.debug(f'{sorted_ranges=}')
     sorted_iterator = iter(sorted_ranges)
     grouped = []
     current_range = next(sorted_iterator)
-    log.debug(f'{current_range=}')
     while (next_range := next(sorted_iterator, None)) is not None:
-        log.debug(f'{next_range=}')
         try:
-            log.debug(f'{current_range=} {next_range=}')
             current_range = current_range + next_range
         except:
             grouped.append(current_range)
             current_range = next_range
     grouped.append(current_range)
-    log.debug(f'{grouped=}')
     return sum(len(r) for r in grouped)
 
 @dataclass
@@ -74,12 +68,14 @@ class Range:
     def __add__(self, other):
         if not isinstance(other, Range):
             raise TypeError(f'Bad type: {other} should be a Range')
+        if self == other:
+            return self
         if self > other:
             return other + self
         if self.right < other.left:
             raise ArithmeticError("Non overlapping Ranges")
         if other.left <= self.right:
-            return Range.from_line(f'{self.left}-{other.right}')
+            return Range.from_line(f'{self.left}-{max(self.right, other.right)}')
 
     
 @dataclass
