@@ -1,2 +1,2 @@
 def parse_problems(lines):
-    return None
+    return lines
