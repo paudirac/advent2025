@@ -66,3 +66,10 @@ def test_sum(r3_5, r10_14, r12_18, r16_20):
     assert r10_14 + r12_18 + r16_20 == Range.from_line('10-20')
     with pytest.raises(ArithmeticError):
         r3_5 + r10_14
+
+    assert r3_5 + r3_5 == r3_5
+    assert r10_14 + r12_18 + r16_20 == r10_14 + r12_18 + r16_20
+    assert len(Range.from_line('1-1')) == 1
+    assert Range.from_line('1-1') + Range.from_line('1-1') == Range.from_line('1-1')
+
+    assert Range.from_line('1-10') + Range.from_line('2-8') == Range.from_line('1-10')
