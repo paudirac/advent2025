@@ -7,6 +7,7 @@ from advent2025 import (
     ids,
     lobby,
     printing,
+    cafeteria,
 )
 
 log = get_logger('advent2025')
@@ -28,6 +29,7 @@ def solver(day, puzzle):
         '3-2': lobby.total_largest_joltage,
         '4-1': printing.accessible_rolls,
         '4-2': printing.all_removable_rolls,
+        '5-1': cafeteria.count_fresh_ingredients, 
     }.get(f'{day}-{puzzle}', lambda _: 'SOLVER NOT FOUND')
 
 

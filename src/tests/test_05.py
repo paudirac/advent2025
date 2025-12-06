@@ -3,6 +3,7 @@ from utils import read_test_input
 from advent2025.cafeteria import (
     count_fresh_ingredients,
     IngredientsList,
+    count_all_fresh_ingredients,
 )
 import logging
 
@@ -35,3 +36,6 @@ def test_ingrdient_list(lines):
     
 def test_count_fresh_ingredients(lines):
     assert count_fresh_ingredients(lines) == 3
+
+def test_count_all_fresh_ingredients(lines):
+    assert count_all_fresh_ingredients(lines) == 14

@@ -1,10 +1,16 @@
 from dataclasses import dataclass
-from turtle import right
+
+from utils import flatten
 
 
 def count_fresh_ingredients(lines):
     ingredients = IngredientsList.from_lines(lines)
     return len(ingredients.fresh())
+
+def count_all_fresh_ingredients(lines):
+    ingredients = IngredientsList.from_lines(lines)
+    ranges = ingredients.ranges
+    return len(set(flatten(range.expand() for range in ranges)))
 
 
 @dataclass
@@ -19,6 +25,9 @@ class Range:
 
     def __contains__(self, item):
         return self.left <= item <= self.right
+
+    def expand(self):
+        return range(self.left, self.right + 1)
     
 @dataclass
 class IngredientsList:
