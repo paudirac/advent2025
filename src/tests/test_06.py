@@ -45,9 +45,9 @@ def test_worksheet_column(col, total, worksheet):
 def test_grand_total(example_lines):
     assert grand_total(example_lines) == 4277556
 
-@pytest.mark.skip
+
 def test_ranges():
-    assert ranges('*..+...*.+..', 12) == [(0, 2), (3,6), (7, 8), (9, 11)]
+    assert ranges('*..+...*.+..', 11) == [(0, 2), (3,6), (7, 8), (9, 11)]
     
 
 def test_rtl_grand_total(example_lines):

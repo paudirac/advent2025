@@ -23,7 +23,6 @@ class Column:
         def reducer(x, y):
             return op(x, y)
         data = self.data[:-1]
-        log.debug(f'{self.column=} {self.data[-1]} {data=}')
         return reduce(reducer, data)
 
 @dataclass
@@ -85,32 +84,32 @@ class RtlWorksheet(Worksheet):
             for i, (s,e) in enumerate(column_ranges):
                 temp_columns[i].append([try_int(c) for c in line[s:e]])
 
-        log.debug(f'{temp_columns=}')
-        log.debug(f'{columns=}')
-        log.debug('======================')
+        # log.debug(f'{temp_columns=}')
+        # log.debug(f'{columns=}')
+        # log.debug('======================')
 
         for i in range(len(columns)):
-            log.debug(f'{i=}')
+            #log.debug(f'{i=}')
             col_i = temp_columns[i]
-            log.debug(f'{i=} {col_i=}')
+            #log.debug(f'{i=} {col_i=}')
             n_numbers = len(col_i[0])
-            log.debug(f'{i=} {n_numbers=}')
+            #log.debug(f'{i=} {n_numbers=}')
             nums = ['' for _ in range(n_numbers)]
-            log.debug(f'{i=} {nums=}')
+            #log.debug(f'{i=} {nums=}')
             for row in col_i:
                 for j in range(n_numbers):
                     nums[j] += row[j]
-            log.debug(f'{i=} {col_i=}')
-            log.debug(f'{i=} {nums=}')
+            #log.debug(f'{i=} {col_i=}')
+            #log.debug(f'{i=} {nums=}')
             nums = [int(s) for s in nums]
-            log.debug(f'{i=} {nums=}')
+            #log.debug(f'{i=} {nums=}')
             columns[i] = nums
 
-        log.debug(f'{columns=}')
+        #log.debug(f'{columns=}')
         for i, (s, _) in enumerate(column_ranges):
             columns[i].append(lines[-1][s])
 
-        log.debug(f'{columns=}')
+        #log.debug(f'{columns=}')
          
         return cls(columns=[Column.from_list(column=i, data=vals) for i, vals in columns.items()])
 
