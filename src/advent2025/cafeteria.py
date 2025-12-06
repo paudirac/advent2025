@@ -1,7 +1,5 @@
 from dataclasses import dataclass
-from decimal import InvalidOperation
 import logging
-from turtle import right
 
 
 log = logging.getLogger(__name__)
@@ -10,6 +8,7 @@ log = logging.getLogger(__name__)
 def count_fresh_ingredients(lines):
     ingredients = IngredientsList.from_lines(lines)
     return len(ingredients.fresh())
+
 
 def count_all_fresh_ingredients(lines):
     ingredients = IngredientsList.from_lines(lines)
@@ -20,12 +19,13 @@ def count_all_fresh_ingredients(lines):
     current_range = next(sorted_iterator)
     while (next_range := next(sorted_iterator, None)) is not None:
         try:
-            current_range = current_range + next_range
+            current_range = current_range + next_range # pyright: ignore
         except:
             grouped.append(current_range)
             current_range = next_range
     grouped.append(current_range)
     return sum(len(r) for r in grouped)
+
 
 @dataclass
 class Range:
@@ -45,17 +45,6 @@ class Range:
 
     def __len__(self):
         return self.right - self.left + 1
-
-    def overlap(self, other):
-        if not isinstance(other, Range):
-            raise TypeError(f"Invalid type: {type(other)}")
-        l, r = self.left, self.right
-        L, R = other.left, other.right
-        if l <= L:
-            return l <= L <= r <= R
-        if L < l:
-            return L <= l <= R <= r
-        return False
 
     def __repr__(self):
         return f'{self.left}-{self.right}'
