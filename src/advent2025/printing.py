@@ -10,6 +10,13 @@ def accessible_rolls(lines):
     diagram = Diagram.from_lines(lines)
     return diagram.count_accessible()
 
+def all_removable_rolls(lines):
+    diagram = Diagram.from_lines(lines)
+    count = 0
+    while diagram.count_accessible() > 0:
+        count += diagram.count_accessible()
+        diagram.remove_accessible()
+    return count
 
 @dataclass
 class Diagram:
@@ -45,6 +52,11 @@ class Diagram:
             raise IndexError(f'j > {J}: {j}')
         return self.locations[J*j + i]
 
+    def __setitem__(self, key, value):
+        i, j = key
+        _, J = self.dimensions
+        self.locations = self.locations[:J*j + i] + value + self.locations[J*j + i + 1:]
+
     def arround(self, key):
         i, j = key
         def _or_none(i, j):
@@ -66,3 +78,9 @@ class Diagram:
     def count_accessible(self):
         I, J = self.dimensions
         return sum(1 for i in range(I) for j in range(J) if self.is_accessible(i, j))
+
+    def remove_accessible(self):
+        I, J = self.dimensions
+        to_remove = [(i, j) for i in range(I) for j in range(J) if self.is_accessible(i, j)]
+        for key in to_remove:
+            self[key] = '.'

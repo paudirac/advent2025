@@ -3,6 +3,7 @@ from utils import read_test_input
 from advent2025.printing import (
     accessible_rolls,
     Diagram,
+    all_removable_rolls,
 )
 import logging
 
@@ -74,3 +75,24 @@ def test_accessible(lines):
     assert diagram.is_accessible(3, 0)
     assert diagram.is_accessible(8, 9)
     assert not diagram.is_accessible(0, 0)
+
+def test_remove_accessible(lines):
+    diagram = Diagram.from_lines(lines)
+    diagram.remove_accessible()
+
+    diagram2 = Diagram.from_lines(read_test_input("""
+.......@..
+.@@.@.@.@@
+@@@@@...@@
+@.@@@@..@.
+.@.@@@@.@.
+.@@@@@@@.@
+.@.@.@.@@@
+..@@@.@@@@
+.@@@@@@@@.
+....@@@...
+"""))
+    assert diagram2 == diagram
+
+def test_all_removable_rolls(lines):
+    assert all_removable_rolls(lines) == 43
