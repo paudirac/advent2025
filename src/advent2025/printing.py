@@ -7,7 +7,8 @@ log = logging.getLogger(__name__)
 
 
 def accessible_rolls(lines):
-    return None
+    diagram = Diagram.from_lines(lines)
+    return diagram.count_accessible()
 
 
 @dataclass
@@ -55,3 +56,13 @@ class Diagram:
         indexes = [_or_none(ii, jj) for jj in [j - 1, j, j + 1]
                    for ii in [i - 1, i, i + 1] if not (ii == i and jj == j)]
         return [self[index] for index in indexes if index is not None]
+
+    def is_accessible(self, *key):
+        neighbours = self.arround(key)
+        if self[key] == '.':
+            return False
+        return sum(1 for n in neighbours if n == '@') < 4
+
+    def count_accessible(self):
+        I, J = self.dimensions
+        return sum(1 for i in range(I) for j in range(J) if self.is_accessible(i, j))
