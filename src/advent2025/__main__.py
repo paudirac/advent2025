@@ -27,6 +27,7 @@ def solver(day, puzzle):
         '3-1': lobby.total_output_joltage,
         '3-2': lobby.total_largest_joltage,
         '4-1': printing.accessible_rolls,
+        '4-2': printing.all_removable_rolls,
     }.get(f'{day}-{puzzle}', lambda _: 'SOLVER NOT FOUND')
 
 

@@ -16,6 +16,7 @@ def all_removable_rolls(lines):
     while diagram.count_accessible() > 0:
         count += diagram.count_accessible()
         diagram.remove_accessible()
+        #print(diagram)
     return count
 
 @dataclass
