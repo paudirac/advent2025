@@ -50,3 +50,7 @@ class Worksheet:
 
 def parse_problems(lines):
     return Worksheet.from_lines(lines)
+
+def grand_total(lines):
+    worksheet = parse_problems(lines)
+    return worksheet.grand_total()

@@ -2,6 +2,7 @@ import pytest
 from utils import read_test_input
 from advent2025.cefalopod import (
     parse_problems,
+    grand_total,
 )
 import logging
 
@@ -37,3 +38,7 @@ def test_worksheet_grand_total(worksheet):
 ])
 def test_worksheet_column(col, total, worksheet):
     assert worksheet.column(col).total() == total
+
+
+def test_grand_total(example_lines):
+    assert grand_total(example_lines) == 4277556
