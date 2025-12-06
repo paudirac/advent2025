@@ -19,6 +19,21 @@ def example_lines():
 """)
 
 
-def test_worksheet_length(example_lines):
-    worksheet = parse_problems(example_lines)
+@pytest.fixture
+def worksheet(example_lines):
+    return parse_problems(example_lines)
+
+def test_worksheet_length(worksheet):
     assert len(worksheet) == 4
+
+def test_worksheet_grand_total(worksheet):
+    assert worksheet.grand_total() == 4277556
+
+@pytest.mark.parametrize('col, total', [
+    (0, 33210),
+    (1, 490),
+    (2, 4243455),
+    (3, 401),
+])
+def test_worksheet_column(col, total, worksheet):
+    assert worksheet.column(col).total() == total
