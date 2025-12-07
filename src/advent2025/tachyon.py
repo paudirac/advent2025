@@ -3,6 +3,8 @@ import logging
 import sys
 import time
 
+from utils import flatten
+
 log = logging.getLogger(__name__)
 
 
@@ -113,21 +115,22 @@ class PathCounter:
         return self.counter
 
     def visit(self, edge):
+        for val in self._do_visit(edge):
+            self.counter += val
+
+    def _do_visit(self, edge):
         i, j = edge
-        #log.debug(f'visit: {edge}')
         if self.max_depth(j):
-            self.counter += 1
-            #log.debug(f'max_depth: {self.counter=}')
+            return [1]
+            #self.counter += 1
         if self[edge] == '|':
-            self.visit((i, j + 1))
-            #self[edge] = '*'
+            return self._do_visit((i, j + 1))
         if self[edge] == '^':
-            self.visit((i-1, j))
-            self.visit((i+1, j))
+            return flatten([self._do_visit((i-1, j)), self._do_visit((i+1, j))])
         if self[edge] == '*':
-            return
+            return [0]
         if self[edge] == 'E':
-            return
+            return [0]
 
     def max_depth(self, j):
         return j == self._max_depth
