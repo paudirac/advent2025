@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 import logging
-
+import sys
+import time
 
 log = logging.getLogger(__name__)
 
@@ -8,8 +9,11 @@ log = logging.getLogger(__name__)
 def count_beam_splits(lines):
     manifold = Manifold.from_lines(lines)
     _, J = manifold.dimensions
+    #manifold.draw(sys.stdout)
     for _ in range(J-1):
+        #time.sleep(0.5)
         manifold.evolve()
+        #manifold.draw(sys.stdout)
     return manifold.splits
 
 
