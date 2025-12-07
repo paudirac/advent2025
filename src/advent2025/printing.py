@@ -55,8 +55,8 @@ class Diagram:
 
     def __setitem__(self, key, value):
         i, j = key
-        _, J = self.dimensions
-        self.locations = self.locations[:J*j + i] + value + self.locations[J*j + i + 1:]
+        I, _ = self.dimensions
+        self.locations = self.locations[:I*j + i] + value + self.locations[I*j + i + 1:]
 
     def arround(self, key):
         i, j = key
