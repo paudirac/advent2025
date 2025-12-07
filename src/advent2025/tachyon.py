@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import logging
 
 
@@ -13,6 +13,7 @@ def count_beam_splits(lines):
 class Manifold:
     locations: str
     dimensions: tuple[int, int]
+    steps: int = field(default=0, compare=False)
 
     @classmethod
     def from_lines(cls, lines) -> 'Manifold':
@@ -39,3 +40,36 @@ class Manifold:
         index = I*j + i
         return self.locations[index]
 
+    def __setitem__(self, key, value) -> None:
+        i, j = key
+        I, _ = self.dimensions
+        self.locations = self.locations[:I*j + i] + value + self.locations[I*j + i + 1:]
+
+    def evolve(self) -> None:
+        self.steps += 1
+        if self.steps == 1:
+            sources = self.find('S', self.steps - 1)
+            for _, (i, j) in sources:
+                self[i, j+1] = '|'
+        else:
+            incoming_beams = self.find('|', self.steps - 1)
+            for _, (i, j) in incoming_beams:
+                if self[i, j+1] == '.':
+                    self[i,j+1] = '|'
+                if self[i, j+1] == '^':
+                    self[i-1, j+1] = '|'
+                    self[i+1, j+1] = '|'
+
+    def is_beam_on_row(self, j):
+        I,_ = self.dimensions
+        row = self.locations[j*I:(j+1)*I]
+        return '|' in row
+
+    def find(self, s, j):
+        I, _ = self.dimensions
+        row = self.locations[j*I:(j+1)*I]
+        found = []
+        for i in range(I):
+            if row[i] == s:
+                found.append((s, (i, j)))
+        return found
