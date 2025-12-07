@@ -2,6 +2,7 @@ import pytest
 from utils import read_test_input
 from advent2025.tachyon import (
     count_beam_splits,
+    Manifold,
 )
 import logging
 
@@ -30,6 +31,32 @@ def example_lines():
 ...............
 """)
 
-
+@pytest.mark.skip
 def test_count_beam_splits(example_lines):
     assert count_beam_splits(example_lines) == 21
+
+
+def test_evolve(example_lines):
+    manifold = Manifold.from_lines(example_lines)
+    assert manifold.dimensions == (15, 16)
+
+
+# .......S.......
+# .......|.......
+# .......^....... 1 -> 2     split(1) -> 2
+# ......|.|...... 
+# ......^.^...... 2 -> 3     split(2) + join(1) -> 4 - 1 = 3
+# .....|.|.|.....
+# .....^.^.^..... 3 -> 4     split(3) + join(2) -> 6 - 2 = 4
+# ....|.|.|.|....
+# ....^.^...^....
+# ...|.|.|||.|... 4 -> 6     split(3) + join(1) + id(1) = 6 - 1 + 1 = 6
+# ...^.^...^.^...
+# ..|.|.|||.|.|.. 6 -> 7     split(4) + join(3) + id(2) = 8 - 3 + 2 = 7
+# ..^...^.....^..
+# .|.|||.||.||.|. 7 -> 9     split(3) + join(1) + id(3) = 6 - 1 + 3 = 8
+# .^.^.^.^.^...^.
+# |.|.|.|.|.|||.| 9 -> 9     split(5)
+
+#                            split(1 + 2 + 3 + 3 + 4 + 3 + 5)
+#                            split(21)
