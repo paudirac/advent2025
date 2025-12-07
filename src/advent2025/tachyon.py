@@ -102,7 +102,7 @@ def cache(f):
         if key in _results:
             return _results[key]
         _results[key] = f(self, i, j)
-        log.debug(f'miss: {len(_results)}')
+        #log.debug(f'miss: {(i, j)} {len(_results)}')
         return _results[key]
     return _cached
     
@@ -122,7 +122,6 @@ class PathCounter:
         s, initial = self.manifold.find('|', 1)[0]
         assert s == '|'
         self.visit(initial)
-        self.manifold.draw(sys.stdout)
         return self.counter
 
     def visit(self, edge):
