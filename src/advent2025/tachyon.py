@@ -97,11 +97,13 @@ class Manifold:
 
 def cache(f):
     _results = dict()
-    def _cached(self, edge):
-        if edge in _results:
-            return _results[edge]
-        _results[edge] = f(self, edge)
-        return _results[edge]
+    def _cached(self, i, j):
+        key = 142 * j + i
+        if key in _results:
+            return _results[key]
+        _results[key] = f(self, i, j)
+        log.debug(f'miss: {len(_results)}')
+        return _results[key]
     return _cached
     
 
@@ -124,23 +126,25 @@ class PathCounter:
         return self.counter
 
     def visit(self, edge):
-        for val in self._do_visit(edge):
-            self.counter += val
+        self.counter += self._do_visit(edge)
 
-    @cache
     def _do_visit(self, edge):
         i, j = edge
         if self.max_depth(j):
-            return [1]
+            return 1
             #self.counter += 1
         if self[edge] == '|':
-            return self._do_visit((i, j + 1))
+            return self._descend(i, j)
         if self[edge] == '^':
-            return flatten([self._do_visit((i-1, j)), self._do_visit((i+1, j))])
+            return self._do_visit((i-1, j)) + self._do_visit((i+1, j))
         if self[edge] == '*':
-            return [0]
+            return 0
         if self[edge] == 'E':
-            return [0]
+            return 0
+
+    @cache
+    def _descend(self, i, j):
+        return self._do_visit((i, j + 1))
 
     def max_depth(self, j):
         return j == self._max_depth
