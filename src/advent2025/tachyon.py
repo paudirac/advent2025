@@ -95,6 +95,15 @@ class Manifold:
                 found.append((s, (i, j)))
         return found
 
+def cache(f):
+    _results = dict()
+    def _cached(self, edge):
+        if edge in _results:
+            return _results[edge]
+        _results[edge] = f(self, edge)
+        return _results[edge]
+    return _cached
+    
 
 @dataclass
 class PathCounter:
@@ -118,6 +127,7 @@ class PathCounter:
         for val in self._do_visit(edge):
             self.counter += val
 
+    @cache
     def _do_visit(self, edge):
         i, j = edge
         if self.max_depth(j):
