@@ -36,6 +36,7 @@ def solver(day, puzzle):
         '6-1': cefalopod.grand_total,
         '6-2': cefalopod.rtl_grand_total,
         '7-1': tachyon.count_beam_splits,
+        '7-2': tachyon.count_beam_timelines,
     }.get(f'{day}-{puzzle}', lambda _: 'SOLVER NOT FOUND')
 
 

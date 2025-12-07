@@ -17,6 +17,15 @@ def count_beam_splits(lines):
     return manifold.splits
 
 
+def count_beam_timelines(lines):
+    manifold = Manifold.from_lines(lines)
+    _, J = manifold.dimensions
+    for _ in range(J-1):
+        manifold.evolve()
+    counter = PathCounter(manifold)
+    return counter.count_paths()
+
+
 @dataclass
 class Manifold:
     locations: str
@@ -83,3 +92,52 @@ class Manifold:
             if row[i] == s:
                 found.append((s, (i, j)))
         return found
+
+
+@dataclass
+class PathCounter:
+    manifold: Manifold
+    counter: int = 0
+    _max_depth: int = field(init=False)
+
+    def __post_init__(self):
+        _, J = self.manifold.dimensions
+        self._max_depth = J
+
+    def count_paths(self):
+        I, J = self.manifold.dimensions
+        s, initial = self.manifold.find('|', 1)[0]
+        assert s == '|'
+        self.visit(initial)
+        self.manifold.draw(sys.stdout)
+        return self.counter
+
+    def visit(self, edge):
+        i, j = edge
+        #log.debug(f'visit: {edge}')
+        if self.max_depth(j):
+            self.counter += 1
+            #log.debug(f'max_depth: {self.counter=}')
+        if self[edge] == '|':
+            self.visit((i, j + 1))
+            #self[edge] = '*'
+        if self[edge] == '^':
+            self.visit((i-1, j))
+            self.visit((i+1, j))
+        if self[edge] == '*':
+            return
+        if self[edge] == 'E':
+            return
+
+    def max_depth(self, j):
+        return j == self._max_depth
+
+    def __getitem__(self, key):
+        try:
+            return self.manifold[key]
+        except IndexError:
+            return 'E'
+
+    def __setitem__(self, key, value):
+        log.debug(f'visited: {key}')
+        self.manifold[key] = value

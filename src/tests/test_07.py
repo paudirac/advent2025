@@ -2,7 +2,9 @@ import pytest
 from utils import read_test_input
 from advent2025.tachyon import (
     count_beam_splits,
+    count_beam_timelines,
     Manifold,
+    PathCounter,
 )
 import logging
 import sys
@@ -144,11 +146,11 @@ def test_evolve_J(manifold, manifold_15):
     
 # .......S.......
 # .......|.......
-# .......^....... 1 -> 2     split(1) -> 2
+# ......|^|...... 1 -> 2     split(1) -> 2
 # ......|.|...... 
-# ......^.^...... 2 -> 3     split(2) + join(1) -> 4 - 1 = 3
+# .....|^|^|..... 2 -> 3     split(2) + join(1) -> 4 - 1 = 3
 # .....|.|.|.....
-# .....^.^.^..... 3 -> 4     split(3) + join(2) -> 6 - 2 = 4
+# ....|^|^|^|.... 3 -> 4     split(3) + join(2) -> 6 - 2 = 4
 # ....|.|.|.|....
 # ....^.^...^....
 # ...|.|.|||.|... 4 -> 6     split(3) + join(1) + id(1) = 6 - 1 + 1 = 6
@@ -161,3 +163,23 @@ def test_evolve_J(manifold, manifold_15):
 
 #                            split(1 + 2 + 3 + 3 + 4 + 3 + 5)
 #                            split(21)
+
+
+def test_count_beam_timelines(example_lines):
+    assert count_beam_timelines(example_lines) == 40
+
+
+def test_path_counter():
+    manifold = Manifold.from_lines(read_test_input("""
+.S.
+.|.
+|^|
+|.|
+"""))
+    counter = PathCounter(manifold=manifold)
+    assert counter.count_paths() == 2
+
+
+def test_path_counter_manifold_15(manifold_15):
+    counter = PathCounter(manifold=manifold_15)
+    assert counter.count_paths() == 40
