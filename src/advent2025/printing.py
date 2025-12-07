@@ -51,7 +51,7 @@ class Diagram:
             raise IndexError(f'j < 0: {j}')
         if j > J - 1:
             raise IndexError(f'j > {J}: {j}')
-        return self.locations[J*j + i]
+        return self.locations[I*j + i]
 
     def __setitem__(self, key, value):
         i, j = key
