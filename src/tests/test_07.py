@@ -32,7 +32,7 @@ def example_lines():
 ...............
 """)
 
-@pytest.mark.skip
+
 def test_count_beam_splits(example_lines):
     assert count_beam_splits(example_lines) == 21
 
@@ -133,13 +133,14 @@ def test_evolve(manifold, manifold_1, manifold_2):
     manifold_2.draw(sys.stdout)
     assert manifold == manifold_2
 
-def test_evolve_J(manifold):
+def test_evolve_J(manifold, manifold_15):
     _, J = manifold.dimensions
-    for _ in range(15):
+    for _ in range(J-1):
         manifold.evolve()
     assert manifold.is_beam_on_row(15)
+
     assert manifold == manifold_15
-    
+    assert manifold.splits == 21
     
 # .......S.......
 # .......|.......

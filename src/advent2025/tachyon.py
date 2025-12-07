@@ -6,7 +6,11 @@ log = logging.getLogger(__name__)
 
 
 def count_beam_splits(lines):
-    return None
+    manifold = Manifold.from_lines(lines)
+    _, J = manifold.dimensions
+    for _ in range(J-1):
+        manifold.evolve()
+    return manifold.splits
 
 
 @dataclass
@@ -14,6 +18,7 @@ class Manifold:
     locations: str
     dimensions: tuple[int, int]
     steps: int = field(default=0, compare=False)
+    splits: int = field(default=0, compare=False)
 
     @classmethod
     def from_lines(cls, lines) -> 'Manifold':
@@ -59,6 +64,7 @@ class Manifold:
                 if self[i, j+1] == '^':
                     self[i-1, j+1] = '|'
                     self[i+1, j+1] = '|'
+                    self.splits += 1
 
     def is_beam_on_row(self, j):
         I,_ = self.dimensions
