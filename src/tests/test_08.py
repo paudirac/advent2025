@@ -6,6 +6,8 @@ from advent2025.playground import (
     JunctionBox,
     BoxesList,
     Connection,
+    Circuit,
+    Playground,
 )
 import logging
 
@@ -44,16 +46,25 @@ def boxes(example_lines):
     return BoxesList.from_lines(example_lines)
 
 
+@pytest.fixture
+def box_1():
+    return JunctionBox.from_spec('162,817,812')
+
+
+@pytest.fixture
+def box_2():
+    return JunctionBox.from_spec('425,690,689')
+
+
 @pytest.mark.skip
 def test_product_sizes_3_largest_circuits(example_lines):
     assert product_sizes_3_largest_circuits(example_lines) == 40
 
 
-def test_junctionbox_from_spec():
-    box = JunctionBox.from_spec('162,817,812')
-    assert box.x == 162
-    assert box.y == 817
-    assert box.z == 812
+def test_junctionbox_from_spec(box_1):
+    assert box_1.x == 162
+    assert box_1.y == 817
+    assert box_1.z == 812
 
     
 def test_boxes_list(boxes):
@@ -61,9 +72,7 @@ def test_boxes_list(boxes):
     assert all(isinstance(box, JunctionBox) for box in boxes)
 
     
-def test_connection():
-    box_1 = JunctionBox.from_spec('162,817,812')
-    box_2 = JunctionBox.from_spec('425,690,689')
+def test_connection(box_1, box_2):
     connection = Connection(box_1, box_2)
     dx = box_2.x - box_1.x
     dy = box_2.y - box_1.y
@@ -72,10 +81,35 @@ def test_connection():
     assert connection.d2() == dx * dx + dy * dy + dz * dz
 
 
-def test_boxes_list_distances(boxes):
-    box_1 = JunctionBox.from_spec('162,817,812')
-    box_2 = JunctionBox.from_spec('425,690,689')
+def test_boxes_list_distances(boxes, box_1, box_2):
     distances = boxes.distances2()
     min_distance = min(d for d,_ in distances)
     assert min_distance == Connection(box_1, box_2).d2()
 
+    
+def test_boxes_connections_connect_all_but_themselves(boxes):
+    connections = boxes.connections()
+    assert len(connections) == len(boxes) * (len(boxes) - 1)
+
+
+def test_boxes_connections_shortest(boxes, box_1, box_2):
+    connections = boxes.connections()
+    sorted_conections = sorted(connections)
+    assert sorted_conections[0] == Connection(box_1, box_2)
+    assert len(connections) == len(boxes) * (len(boxes) - 1)
+
+
+def test_circuit(box_1, box_2):
+    circuit = Circuit()
+    circuit.add(box_1)
+    assert box_1.circuit == circuit
+    assert box_2.circuit is None
+    circuit.add(box_2)
+    assert box_2.circuit == circuit
+    assert len(circuit) == 2
+
+
+def test_playground(example_lines, box_1, box_2):
+    playground = Playground.from_lines(example_lines)
+    assert len(playground.circuits) == 20
+    assert all(len(circuit) == 1 for circuit in playground.circuits)

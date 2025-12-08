@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import logging
 
 
@@ -14,6 +14,7 @@ class JunctionBox:
     x: int
     y: int
     z: int
+    circuit: 'Circuit' = None
 
     @classmethod
     def from_spec(cls, spec):
@@ -47,6 +48,10 @@ class BoxesList:
         pairs = [(box_a, box_b) for box_a in self for box_b in self if box_a != box_b]
         return [(d2(*pair), pair) for pair in pairs]
 
+    def connections(self):
+        pairs = [(box_a, box_b) for box_a in self for box_b in self if box_a != box_b]
+        return [Connection(*pair) for pair in pairs]
+
 
 @dataclass
 class Connection:
@@ -59,3 +64,35 @@ class Connection:
 
     def d2(self):
         return d2(self.box_a, self.box_b)
+
+    def __lt__(self, other):
+        if not isinstance(other, Connection):
+            raise TypeError(f'Not suported type: {type(other)}')
+        return self.d2() < other.d2()
+
+
+@dataclass
+class Circuit:
+    boxes: list[JunctionBox] = field(default_factory=list)
+
+    def add(self, box):
+        self.boxes.append(box)
+        box.circuit = self
+
+    def __len__(self):
+        return len(self.boxes)
+
+
+@dataclass
+class Playground:
+    circuits: list[Circuit]
+
+    @classmethod
+    def from_lines(cls, lines):
+        boxes = BoxesList.from_lines(lines)
+        circuits = []
+        for box in boxes:
+            circuit = Circuit()
+            circuit.add(box)
+            circuits.append(circuit)
+        return cls(circuits=circuits)
