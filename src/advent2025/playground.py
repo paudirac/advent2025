@@ -12,7 +12,9 @@ def product_sizes_3_largest_circuits(lines, connected=1000):
     playground.connect(n=connected)
     sorted_circuits = list(sorted(playground.circuits, reverse=True))
     a, b, c, *rest = sorted_circuits
-    log.debug(f'{[len(c) for c in sorted_circuits]}')
+    log.debug(f'{a=}')
+    log.debug(f'{b=}')
+    log.debug(f'{c=}')
     return len(a) * len(b) * len(c)
 
 
@@ -125,7 +127,7 @@ class Circuit:
         self.boxes.remove(box)
 
     def __len__(self):
-        return len(self.boxes)
+        return len(set(box.id for box in self.boxes))
 
     def __iter__(self):
         return iter(self.boxes)
@@ -166,12 +168,9 @@ class Playground:
     def connect_shortest(self):
         closest_conn = self.sorted_connections.pop(0)
         while closest_conn.connected:
-            log.debug(f'attempt')
             closest_conn = self.sorted_connections.pop(0)
         closest_conn.merge_circuits()
         self.count += 1
-        log.debug('connected')
-        log.debug(f'{self.count}')
 
     def connect(self, n=10):
         while self.count < n:
