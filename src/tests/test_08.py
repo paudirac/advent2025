@@ -62,7 +62,7 @@ def box_2():
 
 
 def test_product_sizes_3_largest_circuits(example_lines):
-    assert product_sizes_3_largest_circuits(example_lines) == 40
+    assert product_sizes_3_largest_circuits(example_lines, connected=11) == 40
 
 
 def test_junctionbox_from_spec(box_1):
@@ -85,12 +85,6 @@ def test_connection(box_1, box_2):
     assert connection.d2() == dx * dx + dy * dy + dz * dz
 
 
-def test_boxes_list_distances(boxes, box_1, box_2):
-    distances = boxes.distances2()
-    min_distance = min(d for d,_ in distances)
-    assert min_distance == Connection(box_1, box_2).d2()
-
-    
 def test_boxes_connections_connect_all_but_themselves(boxes):
     connections = boxes.connections()
     assert len(connections) == len(boxes) * (len(boxes) - 1)
@@ -130,6 +124,7 @@ def test_after_10_shortest_connections(playground):
     for _ in range(10):
         playground.connect_shortest()
     log.debug(f'{playground.circuits=}')
+    assert sum(1 for circuit in playground.circuits if len(circuit) > 0) == 11
     assert sum(1 for circuit in playground.circuits if len(circuit) == 5) == 1
     assert sum(1 for circuit in playground.circuits if len(circuit) == 4) == 1
     assert sum(1 for circuit in playground.circuits if len(circuit) == 2) == 2

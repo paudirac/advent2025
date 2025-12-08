@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from functools import lru_cache
 import logging
 import typing
 
@@ -6,10 +7,16 @@ import typing
 log = logging.getLogger(__name__)
 
 
-def product_sizes_3_largest_circuits(lines):
+def product_sizes_3_largest_circuits(lines, connected=1000):
     playground = Playground.from_lines(lines)
-    for _ in range(10):
+
+    def stop():
+        return sum(1 for circuit in playground.circuits if len(circuit) > 0) == connected
+
+    while True:
         playground.connect_shortest()
+        if stop():
+            break
     sorted_circuits = sorted(playground.circuits, reverse=True)
     a, b, c, *rest = sorted_circuits
     return len(a) * len(b) * len(c)
@@ -40,11 +47,11 @@ class JunctionBox:
             return False
         return self.circuit == other.circuit
 
-    
-def d2(box_a, box_b):
-    dx = (box_a.x - box_b.x)
-    dy = (box_a.y - box_b.y)
-    dz = (box_a.z - box_b.z)
+@lru_cache    
+def d2(ax, ay, az, bx, by, bz):
+    dx = (ax - bx)
+    dy = (ay - by)
+    dz = (az - bz)
     return dx*dx + dy*dy + dz*dz
 
 
@@ -63,10 +70,6 @@ class BoxesList:
     def __iter__(self):
         return iter(self._boxes)
 
-    def distances2(self):
-        pairs = [(box_a, box_b) for box_a in self for box_b in self if box_a != box_b]
-        return [(d2(*pair), pair) for pair in pairs]
-
     def connections(self):
         pairs = [(box_a, box_b) for box_a in self for box_b in self if box_a != box_b and not box_a.connected(box_b)]
         return [Connection(*pair) for pair in pairs]
@@ -82,7 +85,7 @@ class Connection:
         return cls(box_a=box_a, box_b=box_b)
 
     def d2(self):
-        return d2(self.box_a, self.box_b)
+        return d2(self.box_a.x, self.box_a.y, self.box_a.z, self.box_b.x, self.box_b.y, self.box_b.z)
 
     def __lt__(self, other):
         if not isinstance(other, Connection):

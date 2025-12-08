@@ -10,6 +10,7 @@ from advent2025 import (
     cafeteria,
     cefalopod,
     tachyon,
+    playground,
 )
 
 log = get_logger('advent2025')
@@ -37,6 +38,7 @@ def solver(day, puzzle):
         '6-2': cefalopod.rtl_grand_total,
         '7-1': tachyon.count_beam_splits,
         '7-2': tachyon.count_beam_timelines,
+        '8-1': playground.product_sizes_3_largest_circuits,
     }.get(f'{day}-{puzzle}', lambda _: 'SOLVER NOT FOUND')
 
 
