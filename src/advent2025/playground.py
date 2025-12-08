@@ -9,16 +9,10 @@ log = logging.getLogger(__name__)
 
 def product_sizes_3_largest_circuits(lines, connected=1000):
     playground = Playground.from_lines(lines)
-
-    def stop():
-        return sum(1 for circuit in playground.circuits if len(circuit) > 0) == connected
-
-    while True:
-        playground.connect_shortest()
-        if stop():
-            break
-    sorted_circuits = sorted(playground.circuits, reverse=True)
+    playground.connect(n=connected)
+    sorted_circuits = list(sorted(playground.circuits, reverse=True))
     a, b, c, *rest = sorted_circuits
+    log.debug(f'{[len(c) for c in sorted_circuits]}')
     return len(a) * len(b) * len(c)
 
 
@@ -27,12 +21,13 @@ class JunctionBox:
     x: int
     y: int
     z: int
+    id: int = field(default=None, compare=False)
     circuit: typing.Optional['Circuit'] = field(default=None, compare=False)
 
     @classmethod
-    def from_spec(cls, spec):
+    def from_spec(cls, spec, id=None):
         sx, sy, sz = spec.split(',')
-        return cls(x=int(sx), y=int(sy), z=int(sz))
+        return cls(x=int(sx), y=int(sy), z=int(sz), id=id)
 
     def attach_to(self, circuit: 'Circuit'):
         if self.circuit is not None:
@@ -46,6 +41,9 @@ class JunctionBox:
         if self.circuit is None or other.circuit is None:
             return False
         return self.circuit == other.circuit
+
+    def __repr__(self):
+        return f'Box({self.id})'
 
 @lru_cache    
 def d2(ax, ay, az, bx, by, bz):
@@ -61,7 +59,7 @@ class BoxesList:
 
     @classmethod
     def from_lines(cls, lines):
-        boxes = [JunctionBox.from_spec(spec) for spec in lines]
+        boxes = [JunctionBox.from_spec(spec, id=i) for i, spec in enumerate(lines)]
         return cls(_boxes=boxes)
 
     def __len__(self):
@@ -94,18 +92,31 @@ class Connection:
 
     def merge_circuits(self):
         circuit_a = self.box_a.circuit
-        if circuit_a is None:
-            raise Exception('Detached box: {self.box_a}')
         circuit_b = self.box_b.circuit
-        if circuit_b is None:
-            raise Exception('Detached box: {self.box_b}')
-        for box in circuit_b:
-            box.attach_to(circuit_a)
 
+        if len(circuit_a) > len(circuit_b):
+            for box in circuit_b:
+                box.attach_to(circuit_a)
+        else:
+            for box in circuit_a:
+                box.attach_to(circuit_b)
+
+        # if circuit_a is None:
+        #     raise Exception('Detached box: {self.box_a}')
+        # if circuit_b is None:
+        #     raise Exception('Detached box: {self.box_b}')
+
+    @property
+    def connected(self):
+        return self.box_a.connected(self.box_b)
+
+    def __repr__(self):
+        return f'Connection({self.box_a.id}-{self.box_b.id}, {self.d2()})'
 
 @dataclass
 class Circuit:
     boxes: list[JunctionBox] = field(default_factory=list)
+    id: typing.Optional[int] = None
 
     def attach(self, box):
         self.boxes.append(box)
@@ -120,7 +131,7 @@ class Circuit:
         return iter(self.boxes)
 
     def __repr__(self):
-        return f'Circuit({len(self.boxes)})'
+        return f'Circuit({self.id}, size={len(self.boxes)})'
 
     def __lt__(self, other):
         if not isinstance(other, Circuit):
@@ -131,25 +142,38 @@ class Circuit:
 @dataclass
 class Playground:
     circuits: list[Circuit]
+    sorted_connections: list[Connection]
+    count: int = 0
 
     @classmethod
     def from_lines(cls, lines):
         boxes = BoxesList.from_lines(lines)
         circuits = []
-        for box in boxes:
-            circuit = Circuit()
+        for i, box in enumerate(boxes):
+            circuit = Circuit(id=i)
             box.attach_to(circuit)
             circuits.append(circuit)
-        return cls(circuits=circuits)
+
+        connections = boxes.connections()
+        sorted_connections = list(sorted(connections))
+
+        return cls(circuits=circuits, sorted_connections=sorted_connections)
 
     def boxes(self):
         boxes = [box for circuit in self.circuits for box in circuit]
         return BoxesList(_boxes=boxes)
 
     def connect_shortest(self):
-        boxes = self.boxes()
-        connections = boxes.connections()
-        sorted_connections = sorted(connections)
-        closest_conn = sorted_connections[0]
+        closest_conn = self.sorted_connections.pop(0)
+        while closest_conn.connected:
+            log.debug(f'attempt')
+            closest_conn = self.sorted_connections.pop(0)
         closest_conn.merge_circuits()
+        self.count += 1
+        log.debug('connected')
+        log.debug(f'{self.count}')
+
+    def connect(self, n=10):
+        while self.count < n:
+            self.connect_shortest()
         

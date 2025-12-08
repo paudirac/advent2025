@@ -62,7 +62,7 @@ def box_2():
 
 
 def test_product_sizes_3_largest_circuits(example_lines):
-    assert product_sizes_3_largest_circuits(example_lines, connected=11) == 40
+    assert product_sizes_3_largest_circuits(example_lines, connected=10) == 40
 
 
 def test_junctionbox_from_spec(box_1):
@@ -112,18 +112,20 @@ def test_playground(playground, box_1, box_2):
     assert all(len(circuit) == 1 for circuit in playground.circuits)
     assert sum(1 for circuit in playground.circuits if len(circuit) == 1) == 20
 
-
 def test_playground_connect_shortest(playground, box_1, box_2):
-    playground.connect_shortest()
+    playground.connect(n=1)
     assert sum(1 for circuit in playground.circuits if len(circuit) == 2) == 1
     assert sum(1 for circuit in playground.circuits if len(circuit) == 1) == 18
     assert sum(1 for circuit in playground.circuits if len(circuit) == 0) == 1
 
+    playground.connect(n=2)
+    assert sum(1 for circuit in playground.circuits if len(circuit) == 3) == 1
+    assert sum(1 for circuit in playground.circuits if len(circuit) == 1) == 17
+    assert sum(1 for circuit in playground.circuits if len(circuit) == 0) == 2
+
 
 def test_after_10_shortest_connections(playground):
-    for _ in range(10):
-        playground.connect_shortest()
-    log.debug(f'{playground.circuits=}')
+    playground.connect(n=10)
     assert sum(1 for circuit in playground.circuits if len(circuit) > 0) == 11
     assert sum(1 for circuit in playground.circuits if len(circuit) == 5) == 1
     assert sum(1 for circuit in playground.circuits if len(circuit) == 4) == 1
