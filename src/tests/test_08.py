@@ -42,8 +42,13 @@ def example_lines():
 
 
 @pytest.fixture
-def boxes(example_lines):
-    return BoxesList.from_lines(example_lines)
+def playground(example_lines):
+    return Playground.from_lines(example_lines)
+
+
+@pytest.fixture
+def boxes(playground):
+    return playground.boxes()
 
 
 @pytest.fixture
@@ -101,15 +106,32 @@ def test_boxes_connections_shortest(boxes, box_1, box_2):
 
 def test_circuit(box_1, box_2):
     circuit = Circuit()
-    circuit.add(box_1)
+    box_1.attach_to(circuit)
     assert box_1.circuit == circuit
     assert box_2.circuit is None
-    circuit.add(box_2)
+    box_2.attach_to(circuit)
     assert box_2.circuit == circuit
     assert len(circuit) == 2
 
 
-def test_playground(example_lines, box_1, box_2):
-    playground = Playground.from_lines(example_lines)
+def test_playground(playground, box_1, box_2):
     assert len(playground.circuits) == 20
     assert all(len(circuit) == 1 for circuit in playground.circuits)
+    assert sum(1 for circuit in playground.circuits if len(circuit) == 1) == 20
+
+
+def test_playground_connect_shortest(playground, box_1, box_2):
+    playground.connect_shortest()
+    assert sum(1 for circuit in playground.circuits if len(circuit) == 2) == 1
+    assert sum(1 for circuit in playground.circuits if len(circuit) == 1) == 18
+    assert sum(1 for circuit in playground.circuits if len(circuit) == 0) == 1
+
+
+def test_after_10_shortest_connections(playground):
+    for _ in range(10):
+        playground.connect_shortest()
+    log.debug(f'{playground.circuits=}')
+    assert sum(1 for circuit in playground.circuits if len(circuit) == 5) == 1
+    assert sum(1 for circuit in playground.circuits if len(circuit) == 4) == 1
+    assert sum(1 for circuit in playground.circuits if len(circuit) == 2) == 2
+    assert sum(1 for circuit in playground.circuits if len(circuit) == 1) == 7
