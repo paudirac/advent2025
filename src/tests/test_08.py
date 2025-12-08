@@ -61,7 +61,6 @@ def box_2():
     return JunctionBox.from_spec('425,690,689')
 
 
-@pytest.mark.skip
 def test_product_sizes_3_largest_circuits(example_lines):
     assert product_sizes_3_largest_circuits(example_lines) == 40
 

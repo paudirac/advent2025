@@ -7,7 +7,12 @@ log = logging.getLogger(__name__)
 
 
 def product_sizes_3_largest_circuits(lines):
-    return None
+    playground = Playground.from_lines(lines)
+    for _ in range(10):
+        playground.connect_shortest()
+    sorted_circuits = sorted(playground.circuits, reverse=True)
+    a, b, c, *rest = sorted_circuits
+    return len(a) * len(b) * len(c)
 
 
 @dataclass
@@ -113,6 +118,11 @@ class Circuit:
 
     def __repr__(self):
         return f'Circuit({len(self.boxes)})'
+
+    def __lt__(self, other):
+        if not isinstance(other, Circuit):
+            raise TypeError(f'{type(other)}')
+        return len(self) < len(other)
 
 
 @dataclass
